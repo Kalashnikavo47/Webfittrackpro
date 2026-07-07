@@ -39,6 +39,27 @@
   const [authLoading, setAuthLoading] = useState(true);
 
 useEffect(() => {
+  const checkSession = async () => {
+    const { data } = await supabase.auth.getSession();
+
+    setSession(data.session);
+    setAuthLoading(false);
+  };
+
+  checkSession();
+
+  const {
+    data: { subscription },
+  } = supabase.auth.onAuthStateChange((event, session) => {
+    setSession(session);
+  });
+
+  return () => {
+    subscription.unsubscribe();
+  };
+}, []); 
+
+useEffect(() => {
   if (!session) return;
 
   const fetchWorkouts = async () => {
